@@ -1,0 +1,1660 @@
+<!--
+    EcoJovens
+    Sistema de Gestão da ONG Jovens Ambientalistas
+    Autor: Cristiano Junior
+    2026
+-->
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>EcoJovens - Sistema de Gestão</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f2f2f2;
+            color: #222;
+        }
+
+        .app {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* =========================
+           SIDEBAR
+        ========================= */
+
+        .sidebar {
+            width: 260px;
+            background: #111;
+            color: white;
+            min-height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            overflow-y: auto;
+            border-right: 1px solid #333;
+        }
+
+        .logo {
+            padding: 28px 20px;
+            border-bottom: 1px solid #333;
+            text-align: center;
+        }
+
+        .logo h1 {
+            font-size: 25px;
+        }
+
+        .logo span {
+            color: #aaa;
+            font-size: 12px;
+            display: block;
+            margin-top: 6px;
+        }
+
+        .menu {
+            padding: 18px 12px;
+        }
+
+        .menu-title {
+            color: #777;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 12px 14px 8px;
+        }
+
+        .menu button {
+            width: 100%;
+            border: none;
+            background: transparent;
+            color: #ccc;
+            padding: 13px 14px;
+            text-align: left;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-bottom: 3px;
+        }
+
+        .menu button:hover,
+        .menu button.active {
+            background: #2b2b2b;
+            color: white;
+        }
+
+        .menu button span {
+            display: inline-block;
+            width: 27px;
+        }
+
+        /* =========================
+           CONTEÚDO
+        ========================= */
+
+        .content {
+            margin-left: 260px;
+            width: calc(100% - 260px);
+            min-height: 100vh;
+        }
+
+        .topbar {
+            height: 70px;
+            background: white;
+            border-bottom: 1px solid #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .topbar h2 {
+            font-size: 20px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #555;
+        }
+
+        .user-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #111;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+        }
+
+        main {
+            padding: 30px;
+        }
+
+        /* =========================
+           DASHBOARD
+        ========================= */
+
+        .welcome {
+            margin-bottom: 28px;
+        }
+
+        .welcome h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .welcome p {
+            color: #777;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            padding: 22px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-title {
+            color: #777;
+            font-size: 13px;
+        }
+
+        .card-icon {
+            width: 38px;
+            height: 38px;
+            background: #eee;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .card-value {
+            font-size: 28px;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        /* =========================
+           MÓDULOS
+        ========================= */
+
+        .module {
+            display: none;
+        }
+
+        .module.active {
+            display: block;
+        }
+
+        .module-header {
+            margin-bottom: 22px;
+        }
+
+        .module-header h1 {
+            font-size: 25px;
+            margin-bottom: 6px;
+        }
+
+        .module-header p {
+            color: #777;
+        }
+
+        .module-box {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            padding: 25px;
+        }
+
+        /* =========================
+           BOTÕES
+        ========================= */
+
+        .btn {
+            border: none;
+            padding: 10px 16px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: #111;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #333;
+        }
+
+        .btn-edit {
+            background: #eee;
+            color: #222;
+        }
+
+        .btn-delete {
+            background: #222;
+            color: white;
+        }
+
+        .btn-refresh {
+            background: #eee;
+            color: #222;
+        }
+
+        /* =========================
+           CABEÇALHO DA TABELA
+        ========================= */
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            gap: 10px;
+        }
+
+        .table-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        /* =========================
+           TABELA
+        ========================= */
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 13px 10px;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        th {
+            background: #f7f7f7;
+            color: #555;
+        }
+
+        td button {
+            margin-right: 5px;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 40px;
+            color: #777;
+        }
+
+        /* =========================
+           MODAL
+        ========================= */
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .55);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            width: 100%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border-radius: 12px;
+            padding: 25px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header button {
+            border: none;
+            background: none;
+            font-size: 25px;
+            cursor: pointer;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            font-size: 14px;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 20px;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 7px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .message.error {
+            display: block;
+            background: #eee;
+            color: #222;
+        }
+
+        /* =========================
+           RESPONSIVO
+        ========================= */
+
+        @media (max-width: 1100px) {
+            .cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 700px) {
+            .sidebar {
+                width: 210px;
+            }
+
+            .content {
+                margin-left: 210px;
+                width: calc(100% - 210px);
+            }
+
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+            .table-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- =========================
+         MENU
+    ========================= -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            <h1>EcoJovens</h1>
+            <span>Sistema de Gestão da ONG</span>
+        </div>
+
+        <div class="menu">
+
+            <div class="menu-title">Principal</div>
+
+            <button class="active" onclick="abrirTela('dashboard', this)">
+                <span>⌂</span> Dashboard
+            </button>
+
+            <div class="menu-title">Cadastros</div>
+
+            <button onclick="abrirTela('usuarios', this)">
+                <span>👤</span> Usuários
+            </button>
+
+            <button onclick="abrirTela('clientes', this)">
+                <span>👥</span> Clientes
+            </button>
+
+            <button onclick="abrirTela('jovens', this)">
+                <span>🎓</span> Jovens
+            </button>
+
+            <button onclick="abrirTela('professores', this)">
+                <span>👨‍🏫</span> Professores
+            </button>
+
+            <div class="menu-title">Produtos e Serviços</div>
+
+            <button onclick="abrirTela('produtos', this)">
+                <span>📦</span> Produtos
+            </button>
+
+            <button onclick="abrirTela('servicos', this)">
+                <span>🔧</span> Serviços
+            </button>
+
+            <div class="menu-title">Vendas</div>
+
+            <button onclick="abrirTela('vendas', this)">
+                <span>🛒</span> Vendas
+            </button>
+
+            <button onclick="abrirTela('itens-venda', this)">
+                <span>🧾</span> Itens de Venda
+            </button>
+
+            <div class="menu-title">Financeiro</div>
+
+            <button onclick="abrirTela('movimentacoes', this)">
+                <span>💰</span> Movimentações Financeiras
+            </button>
+
+        </div>
+    </aside>
+
+
+    <!-- =========================
+         CONTEÚDO
+    ========================= -->
+
+    <section class="content">
+
+        <header class="topbar">
+
+            <h2 id="tituloPagina">Dashboard</h2>
+
+            <div class="user-info">
+                <div class="user-icon">EJ</div>
+                <span>EcoJovens</span>
+            </div>
+
+        </header>
+
+        <main>
+
+            <!-- =========================
+                 DASHBOARD
+            ========================= -->
+
+            <section id="dashboard" class="module active">
+
+                <div class="welcome">
+                    <h1>Bem-vindo ao EcoJovens</h1>
+
+                    <p>
+                        Sistema de gerenciamento da ONG EcoJovens.
+                        Os dados abaixo são carregados diretamente do banco de dados.
+                    </p>
+                </div>
+
+                <div class="cards">
+
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title">Usuários</span>
+                            <div class="card-icon">👤</div>
+                        </div>
+                        <div class="card-value" id="totalUsuarios">-</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title">Clientes</span>
+                            <div class="card-icon">👥</div>
+                        </div>
+                        <div class="card-value" id="totalClientes">-</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title">Jovens</span>
+                            <div class="card-icon">🎓</div>
+                        </div>
+                        <div class="card-value" id="totalJovens">-</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title">Professores</span>
+                            <div class="card-icon">👨‍🏫</div>
+                        </div>
+                        <div class="card-value" id="totalProfessores">-</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title">Produtos</span>
+                            <div class="card-icon">📦</div>
+                        </div>
+                        <div class="card-value" id="totalProdutos">-</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title">Serviços</span>
+                            <div class="card-icon">🔧</div>
+                        </div>
+                        <div class="card-value" id="totalServicos">-</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title">Vendas</span>
+                            <div class="card-icon">🛒</div>
+                        </div>
+                        <div class="card-value" id="totalVendas">-</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title">Movimentações</span>
+                            <div class="card-icon">💰</div>
+                        </div>
+                        <div class="card-value" id="totalMovimentacoes">-</div>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- =========================
+                 MÓDULOS
+            ========================= -->
+
+            <section id="usuarios" class="module">
+                <div class="module-header">
+                    <h1>Usuários</h1>
+                    <p>Gerenciamento dos usuários do sistema.</p>
+                </div>
+                <div class="module-box">
+                    <div id="conteudo-usuarios"></div>
+                </div>
+            </section>
+
+            <section id="clientes" class="module">
+                <div class="module-header">
+                    <h1>Clientes</h1>
+                    <p>Gerenciamento dos clientes.</p>
+                </div>
+                <div class="module-box">
+                    <div id="conteudo-clientes"></div>
+                </div>
+            </section>
+
+            <section id="jovens" class="module">
+                <div class="module-header">
+                    <h1>Jovens</h1>
+                    <p>Gerenciamento dos jovens atendidos.</p>
+                </div>
+                <div class="module-box">
+                    <div id="conteudo-jovens"></div>
+                </div>
+            </section>
+
+            <section id="professores" class="module">
+                <div class="module-header">
+                    <h1>Professores</h1>
+                    <p>Gerenciamento dos professores.</p>
+                </div>
+                <div class="module-box">
+                    <div id="conteudo-professores"></div>
+                </div>
+            </section>
+
+            <section id="produtos" class="module">
+                <div class="module-header">
+                    <h1>Produtos</h1>
+                    <p>Controle de produtos e estoque.</p>
+                </div>
+                <div class="module-box">
+                    <div id="conteudo-produtos"></div>
+                </div>
+            </section>
+
+            <section id="servicos" class="module">
+                <div class="module-header">
+                    <h1>Serviços</h1>
+                    <p>Gerenciamento dos serviços.</p>
+                </div>
+                <div class="module-box">
+                    <div id="conteudo-servicos"></div>
+                </div>
+            </section>
+
+            <section id="vendas" class="module">
+                <div class="module-header">
+                    <h1>Vendas</h1>
+                    <p>Gerenciamento das vendas.</p>
+                </div>
+                <div class="module-box">
+                    <div id="conteudo-vendas"></div>
+                </div>
+            </section>
+
+            <section id="itens-venda" class="module">
+                <div class="module-header">
+                    <h1>Itens de Venda</h1>
+                    <p>Produtos vinculados às vendas.</p>
+                </div>
+                <div class="module-box">
+                    <div id="conteudo-itens-venda"></div>
+                </div>
+            </section>
+
+            <section id="movimentacoes" class="module">
+                <div class="module-header">
+                    <h1>Movimentações Financeiras</h1>
+                    <p>Controle de entradas e saídas.</p>
+                </div>
+                <div class="module-box">
+                    <div id="conteudo-movimentacoes"></div>
+                </div>
+            </section>
+
+        </main>
+
+    </section>
+</div>
+
+
+<!-- =========================
+     MODAL
+========================= -->
+
+<div class="modal" id="modal">
+
+    <div class="modal-content">
+
+        <div class="modal-header">
+            <h2 id="modalTitulo">Cadastrar</h2>
+            <button onclick="fecharModal()">×</button>
+        </div>
+
+        <div id="mensagem" class="message"></div>
+
+        <form id="formulario">
+
+            <div id="camposFormulario"></div>
+
+            <div class="form-buttons">
+
+                <button type="button"
+                        class="btn btn-refresh"
+                        onclick="fecharModal()">
+                    Cancelar
+                </button>
+
+                <button type="submit"
+                        class="btn btn-primary">
+                    Salvar
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<script>
+
+const API = "http://127.0.0.1:8000/api";
+
+let moduloAtual = "";
+let idEditando = null;
+
+
+/* =====================================================
+   CONFIGURAÇÃO DOS MÓDULOS
+===================================================== */
+
+const modulos = {
+
+    usuarios: {
+        endpoint: "/users",
+        cadastro: "/register",
+        nome: "Usuários",
+        campos: [
+            ["nome", "Nome", "text", true],
+            ["email", "E-mail", "email", true],
+            ["senha", "Senha", "password", true],
+            ["perfil", "Perfil", "select", true],
+            ["ativo", "Ativo", "checkbox", false]
+        ]
+    },
+
+    clientes: {
+        endpoint: "/clientes",
+        nome: "Clientes",
+        campos: [
+            ["nome", "Nome", "text", true],
+            ["cpf_cnpj", "CPF/CNPJ", "text", false],
+            ["telefone", "Telefone", "text", false],
+            ["email", "E-mail", "email", false],
+            ["endereco", "Endereço", "text", false],
+            ["cidade", "Cidade", "text", false],
+            ["estado", "Estado", "text", false]
+        ]
+    },
+
+    jovens: {
+        endpoint: "/jovens",
+        nome: "Jovens",
+        campos: [
+            ["nome", "Nome", "text", true],
+            ["cpf", "CPF", "text", false],
+            ["data_nascimento", "Data de nascimento", "date", false],
+            ["telefone", "Telefone", "text", false],
+            ["email", "E-mail", "email", false],
+            ["endereco", "Endereço", "text", false],
+            ["cidade", "Cidade", "text", false],
+            ["estado", "Estado", "text", false],
+            ["ativo", "Ativo", "checkbox", false]
+        ]
+    },
+
+    professores: {
+        endpoint: "/professores",
+        nome: "Professores",
+        campos: [
+            ["nome", "Nome", "text", true],
+            ["cpf", "CPF", "text", false],
+            ["telefone", "Telefone", "text", false],
+            ["email", "E-mail", "email", false],
+            ["especialidade", "Especialidade", "text", false],
+            ["ativo", "Ativo", "checkbox", false]
+        ]
+    },
+
+    produtos: {
+        endpoint: "/produtos",
+        nome: "Produtos",
+        campos: [
+            ["nome", "Nome", "text", true],
+            ["descricao", "Descrição", "textarea", false],
+            ["categoria", "Categoria", "text", false],
+            ["quantidade_estoque", "Quantidade em estoque", "number", true],
+            ["preco", "Preço", "number", true],
+            ["ativo", "Ativo", "checkbox", false]
+        ]
+    },
+
+    servicos: {
+        endpoint: "/servicos",
+        nome: "Serviços",
+        campos: [
+            ["nome", "Nome", "text", true],
+            ["descricao", "Descrição", "textarea", false],
+            ["categoria", "Categoria", "text", false],
+            ["valor", "Valor", "number", true],
+            ["id_jovem", "ID do Jovem", "number", false],
+            ["id_professor", "ID do Professor", "number", false],
+            ["status", "Status", "select", false],
+            ["data_servico", "Data do serviço", "date", false]
+        ]
+    },
+
+    vendas: {
+        endpoint: "/vendas",
+        nome: "Vendas",
+        campos: [
+            ["id_cliente", "ID do Cliente", "number", false],
+            ["id_usuario", "ID do Usuário", "number", false],
+            ["valor_total", "Valor total", "number", true],
+            ["forma_pagamento", "Forma de pagamento", "select", true],
+            ["status", "Status", "select", false]
+        ]
+    },
+
+    "itens-venda": {
+        endpoint: "/itens-venda",
+        nome: "Itens de Venda",
+        campos: [
+            ["id_venda", "ID da Venda", "number", true],
+            ["id_produto", "ID do Produto", "number", true],
+            ["quantidade", "Quantidade", "number", true],
+            ["preco_unitario", "Preço unitário", "number", true],
+            ["subtotal", "Subtotal", "number", true]
+        ]
+    },
+
+    movimentacoes: {
+        endpoint: "/movimentacoes-financeiras",
+        nome: "Movimentações Financeiras",
+        campos: [
+            ["id_venda", "ID da Venda", "number", false],
+            ["id_servico", "ID do Serviço", "number", false],
+            ["id_usuario", "ID do Usuário", "number", false],
+            ["tipo", "Tipo", "select", true],
+            ["descricao", "Descrição", "text", true],
+            ["valor", "Valor", "number", true],
+            ["data_movimentacao", "Data", "date", false],
+            ["categoria", "Categoria", "text", false],
+            ["observacao", "Observação", "textarea", false]
+        ]
+    }
+};
+
+
+/* =====================================================
+   NAVEGAÇÃO
+===================================================== */
+
+function abrirTela(id, botao) {
+
+    document.querySelectorAll(".module")
+        .forEach(tela => tela.classList.remove("active"));
+
+    const tela = document.getElementById(id);
+
+    if (tela) {
+        tela.classList.add("active");
+    }
+
+    document.querySelectorAll(".menu button")
+        .forEach(btn => btn.classList.remove("active"));
+
+    if (botao) {
+        botao.classList.add("active");
+    }
+
+    const titulos = {
+        dashboard: "Dashboard",
+        usuarios: "Usuários",
+        clientes: "Clientes",
+        jovens: "Jovens",
+        professores: "Professores",
+        produtos: "Produtos",
+        servicos: "Serviços",
+        vendas: "Vendas",
+        "itens-venda": "Itens de Venda",
+        movimentacoes: "Movimentações Financeiras"
+    };
+
+    document.getElementById("tituloPagina").innerText =
+        titulos[id] || "EcoJovens";
+
+    if (id !== "dashboard") {
+        moduloAtual = id;
+        carregarModulo(id);
+    }
+}
+
+
+/* =====================================================
+   CARREGAR MÓDULO
+===================================================== */
+
+async function carregarModulo(id) {
+
+    const modulo = modulos[id];
+
+    if (!modulo) return;
+
+    const container =
+        document.getElementById("conteudo-" + id);
+
+    if (!container) return;
+
+    container.innerHTML = "<p>Carregando...</p>";
+
+    try {
+
+        const response =
+            await fetch(API + modulo.endpoint);
+
+        if (!response.ok) {
+            throw new Error("Erro ao consultar API");
+        }
+
+        const dados = await response.json();
+
+        montarTabela(id, dados);
+
+    } catch (erro) {
+
+        container.innerHTML =
+            "<div class='empty'>Erro ao carregar os dados.</div>";
+
+        console.error(erro);
+    }
+}
+
+
+/* =====================================================
+   MONTAR TABELA
+===================================================== */
+
+function montarTabela(id, dados) {
+
+    const modulo = modulos[id];
+
+    const container =
+        document.getElementById("conteudo-" + id);
+
+    let html = `
+        <div class="table-header">
+
+            <h3>${modulo.nome}</h3>
+
+            <div class="table-actions">
+
+                <button class="btn btn-refresh"
+                        onclick="carregarModulo('${id}')">
+                    Atualizar
+                </button>
+
+                <button class="btn btn-primary"
+                        onclick="abrirCadastro('${id}')">
+                    + Cadastrar
+                </button>
+
+            </div>
+
+        </div>
+    `;
+
+    if (!dados.length) {
+
+        html += `
+            <div class="empty">
+                Nenhum registro encontrado.
+            </div>
+        `;
+
+        container.innerHTML = html;
+        return;
+    }
+
+    html += `
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+                    <tr>
+    `;
+
+    const colunas = modulo.campos
+        .map(campo => campo[0]);
+
+    colunas.forEach(coluna => {
+
+        html += `
+            <th>${formatarNome(coluna)}</th>
+        `;
+
+    });
+
+    html += `
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+    `;
+
+    dados.forEach(item => {
+
+        html += "<tr>";
+
+        colunas.forEach(coluna => {
+
+            let valor = item[coluna];
+
+            if (valor === null || valor === undefined) {
+                valor = "-";
+            }
+
+            if (coluna === "senha") {
+                valor = "••••••";
+            }
+
+            if (typeof valor === "boolean") {
+                valor = valor ? "Sim" : "Não";
+            }
+
+            html += `<td>${valor}</td>`;
+
+        });
+
+        const idRegistro =
+            item.id_usuario ||
+            item.id_cliente ||
+            item.id_jovem ||
+            item.id_professor ||
+            item.id_produto ||
+            item.id_servico ||
+            item.id_venda ||
+            item.id_item_venda ||
+            item.id_movimentacao;
+
+        html += `
+            <td>
+
+                <button
+                    class="btn btn-edit"
+                    onclick='editarRegistro("${id}", ${JSON.stringify(item)})'>
+                    Editar
+                </button>
+
+                <button
+                    class="btn btn-delete"
+                    onclick="excluirRegistro('${id}', ${idRegistro})">
+                    Excluir
+                </button>
+
+            </td>
+        `;
+
+        html += "</tr>";
+
+    });
+
+    html += `
+                </tbody>
+
+            </table>
+
+        </div>
+    `;
+
+    container.innerHTML = html;
+}
+
+
+/* =====================================================
+   FORMATA NOME
+===================================================== */
+
+function formatarNome(nome) {
+
+    const nomes = {
+        cpf_cnpj: "CPF/CNPJ",
+        id_venda: "Venda",
+        id_produto: "Produto",
+        id_usuario: "Usuário",
+        id_cliente: "Cliente",
+        id_jovem: "Jovem",
+        id_professor: "Professor",
+        id_servico: "Serviço",
+        quantidade_estoque: "Estoque",
+        preco_unitario: "Preço Unitário",
+        valor_total: "Valor Total",
+        data_nascimento: "Nascimento",
+        data_servico: "Data Serviço",
+        data_movimentacao: "Data",
+        forma_pagamento: "Pagamento"
+    };
+
+    return nomes[nome] ||
+        nome.replaceAll("_", " ")
+            .replace(/\b\w/g, letra => letra.toUpperCase());
+}
+
+
+/* =====================================================
+   ABRIR CADASTRO
+===================================================== */
+
+function abrirCadastro(id) {
+
+    moduloAtual = id;
+    idEditando = null;
+
+    const modulo = modulos[id];
+
+    document.getElementById("modalTitulo").innerText =
+        "Cadastrar " + modulo.nome;
+
+    montarFormulario(id);
+
+    document.getElementById("modal")
+        .classList.add("active");
+}
+
+
+/* =====================================================
+   EDITAR
+===================================================== */
+
+function editarRegistro(id, registro) {
+
+    moduloAtual = id;
+    idEditando = obterId(registro);
+
+    const modulo = modulos[id];
+
+    document.getElementById("modalTitulo").innerText =
+        "Editar " + modulo.nome;
+
+    montarFormulario(id, registro);
+
+    document.getElementById("modal")
+        .classList.add("active");
+}
+
+
+/* =====================================================
+   OBTER ID
+===================================================== */
+
+function obterId(item) {
+
+    return item.id_usuario ||
+           item.id_cliente ||
+           item.id_jovem ||
+           item.id_professor ||
+           item.id_produto ||
+           item.id_servico ||
+           item.id_venda ||
+           item.id_item_venda ||
+           item.id_movimentacao;
+}
+
+
+/* =====================================================
+   FORMULÁRIO
+===================================================== */
+
+function montarFormulario(id, registro = {}) {
+
+    const modulo = modulos[id];
+
+    let html = "";
+
+    modulo.campos.forEach(campo => {
+
+        const nome = campo[0];
+        const label = campo[1];
+        const tipo = campo[2];
+        const obrigatorio = campo[3];
+
+        let valor = registro[nome] ?? "";
+
+        if (tipo === "checkbox") {
+
+            html += `
+                <div class="form-group">
+
+                    <label>
+                        <input
+                            type="checkbox"
+                            id="campo_${nome}"
+                            name="${nome}"
+                            ${valor ? "checked" : ""}
+                        >
+                        ${label}
+                    </label>
+
+                </div>
+            `;
+
+            return;
+        }
+
+        if (tipo === "textarea") {
+
+            html += `
+                <div class="form-group">
+
+                    <label>${label}</label>
+
+                    <textarea
+                        id="campo_${nome}"
+                        name="${nome}"
+                        ${obrigatorio ? "required" : ""}
+                    >${valor}</textarea>
+
+                </div>
+            `;
+
+            return;
+        }
+
+        if (tipo === "select") {
+
+            let opcoes = [];
+
+            if (nome === "perfil") {
+
+                opcoes = [
+                    ["ADMINISTRADOR", "Administrador"],
+                    ["FUNCIONARIO", "Funcionário"],
+                    ["VOLUNTARIO", "Voluntário"]
+                ];
+
+            } else if (nome === "tipo") {
+
+                opcoes = [
+                    ["ENTRADA", "Entrada"],
+                    ["SAIDA", "Saída"]
+                ];
+
+            } else if (nome === "forma_pagamento") {
+
+                opcoes = [
+                    ["DINHEIRO", "Dinheiro"],
+                    ["PIX", "PIX"],
+                    ["CARTAO_CREDITO", "Cartão de Crédito"],
+                    ["CARTAO_DEBITO", "Cartão de Débito"]
+                ];
+
+            } else if (nome === "status") {
+
+                if (id === "vendas") {
+
+                    opcoes = [
+                        ["PENDENTE", "Pendente"],
+                        ["PAGA", "Paga"],
+                        ["CANCELADA", "Cancelada"]
+                    ];
+
+                } else if (id === "servicos") {
+
+                    opcoes = [
+                        ["AGENDADO", "Agendado"],
+                        ["EM_ANDAMENTO", "Em andamento"],
+                        ["CONCLUIDO", "Concluído"],
+                        ["CANCELADO", "Cancelado"]
+                    ];
+                }
+            }
+
+            html += `
+                <div class="form-group">
+
+                    <label>${label}</label>
+
+                    <select
+                        id="campo_${nome}"
+                        name="${nome}"
+                        ${obrigatorio ? "required" : ""}
+                    >
+
+                        <option value="">
+                            Selecione
+                        </option>
+
+                        ${opcoes.map(opcao => `
+                            <option
+                                value="${opcao[0]}"
+                                ${valor === opcao[0] ? "selected" : ""}
+                            >
+                                ${opcao[1]}
+                            </option>
+                        `).join("")}
+
+                    </select>
+
+                </div>
+            `;
+
+            return;
+        }
+
+        html += `
+            <div class="form-group">
+
+                <label>${label}</label>
+
+                <input
+                    type="${tipo}"
+                    id="campo_${nome}"
+                    name="${nome}"
+                    value="${valor}"
+                    ${obrigatorio ? "required" : ""}
+                >
+
+            </div>
+        `;
+
+    });
+
+    document.getElementById("camposFormulario").innerHTML = html;
+}
+
+
+/* =====================================================
+   SALVAR
+===================================================== */
+
+document.getElementById("formulario")
+    .addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        const modulo = modulos[moduloAtual];
+
+        const dados = {};
+
+        modulo.campos.forEach(campo => {
+
+            const nome = campo[0];
+
+            const elemento =
+                document.getElementById("campo_" + nome);
+
+            if (!elemento) return;
+
+            if (campo[2] === "checkbox") {
+
+                dados[nome] = elemento.checked;
+
+            } else {
+
+                if (elemento.value !== "") {
+                    dados[nome] = elemento.value;
+                }
+
+            }
+
+        });
+
+        /* senha não é obrigatória na edição */
+
+        if (
+            moduloAtual === "usuarios" &&
+            idEditando &&
+            !dados.senha
+        ) {
+            delete dados.senha;
+        }
+
+        try {
+
+            let url = API + modulo.endpoint;
+
+            let metodo = "POST";
+
+            if (idEditando) {
+
+                url += "/" + idEditando;
+
+                metodo = "PUT";
+
+            } else if (modulo.cadastro) {
+
+                url = API + modulo.cadastro;
+
+            }
+
+            const response = await fetch(url, {
+
+                method: metodo,
+
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+
+                body: JSON.stringify(dados)
+
+            });
+
+            const resultado = await response.json();
+
+            if (!response.ok) {
+
+                console.error(resultado);
+
+                mostrarErro(
+                    resultado.message ||
+                    "Não foi possível salvar o registro."
+                );
+
+                return;
+            }
+
+            fecharModal();
+
+            await carregarModulo(moduloAtual);
+
+            await carregarDashboard();
+
+        } catch (erro) {
+
+            console.error(erro);
+
+            mostrarErro(
+                "Erro de conexão com o servidor Laravel."
+            );
+        }
+
+    });
+
+
+/* =====================================================
+   EXCLUIR
+===================================================== */
+
+async function excluirRegistro(moduloId, id) {
+
+    if (!id) {
+
+        alert("ID do registro não encontrado.");
+
+        return;
+    }
+
+    if (!confirm("Deseja realmente excluir este registro?")) {
+        return;
+    }
+
+    try {
+
+        const modulo = modulos[moduloId];
+
+        const response = await fetch(
+            API + modulo.endpoint + "/" + id,
+            {
+                method: "DELETE",
+                headers: {
+                    "Accept": "application/json"
+                }
+            }
+        );
+
+        const resultado = await response.json();
+
+        if (!response.ok) {
+
+            alert(
+                resultado.message ||
+                resultado.erro ||
+                "Erro ao excluir."
+            );
+
+            return;
+        }
+
+        await carregarModulo(moduloId);
+
+        await carregarDashboard();
+
+    } catch (erro) {
+
+        console.error(erro);
+
+        alert("Erro de conexão com o servidor.");
+    }
+}
+
+
+/* =====================================================
+   MODAL
+===================================================== */
+
+function fecharModal() {
+
+    document.getElementById("modal")
+        .classList.remove("active");
+
+    document.getElementById("formulario")
+        .reset();
+
+    document.getElementById("mensagem")
+        .style.display = "none";
+
+    idEditando = null;
+}
+
+
+function mostrarErro(texto) {
+
+    const mensagem =
+        document.getElementById("mensagem");
+
+    mensagem.innerText = texto;
+
+    mensagem.className = "message error";
+}
+
+
+/* =====================================================
+   DASHBOARD
+===================================================== */
+
+async function contar(endpoint, elemento) {
+
+    try {
+
+        const response =
+            await fetch(API + endpoint);
+
+        if (!response.ok) {
+            throw new Error();
+        }
+
+        const dados = await response.json();
+
+        document.getElementById(elemento).innerText =
+            Array.isArray(dados)
+                ? dados.length
+                : "-";
+
+    } catch (erro) {
+
+        document.getElementById(elemento).innerText = "-";
+    }
+}
+
+
+async function carregarDashboard() {
+
+    await Promise.all([
+
+        contar("/users", "totalUsuarios"),
+
+        contar("/clientes", "totalClientes"),
+
+        contar("/jovens", "totalJovens"),
+
+        contar("/professores", "totalProfessores"),
+
+        contar("/produtos", "totalProdutos"),
+
+        contar("/servicos", "totalServicos"),
+
+        contar("/vendas", "totalVendas"),
+
+        contar(
+            "/movimentacoes-financeiras",
+            "totalMovimentacoes"
+        )
+
+    ]);
+}
+
+
+/* =====================================================
+   INICIALIZAÇÃO
+===================================================== */
+
+document.addEventListener(
+    "DOMContentLoaded",
+    () => {
+
+        carregarDashboard();
+
+    }
+);
+
+</script>
+
+</body>
+</html>

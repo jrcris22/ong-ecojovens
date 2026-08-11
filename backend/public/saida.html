@@ -1,0 +1,281 @@
+<!--
+    EcoJovem
+    Sistema de Gestão da ONG Jovens Ambientalistas
+    Autor: Cristiano De Sousa Junior
+-->
+
+<!DOCTYPE html>
+
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+```
+<title>EcoJovem - Saída</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    body {
+        font-family: Arial, Helvetica, sans-serif;
+        min-height: 100vh;
+        background:
+            radial-gradient(circle at top, #292929 0%, #111 45%, #000 100%);
+        color: #fff;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+    }
+
+    .card {
+        width: 440px;
+        background: #151515;
+        border: 1px solid #333;
+        border-radius: 20px;
+        padding: 35px;
+        box-shadow: 0 25px 60px rgba(0,0,0,.7);
+    }
+
+    .logo {
+        width: 65px;
+        height: 65px;
+        margin: 0 auto 18px;
+        border-radius: 18px;
+        background: #fff;
+        color: #111;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 25px;
+        font-weight: bold;
+        letter-spacing: -2px;
+    }
+
+    h1 {
+        text-align: center;
+        font-size: 30px;
+        color: #fff;
+    }
+
+    .subtitle {
+        text-align: center;
+        color: #999;
+        font-size: 13px;
+        line-height: 1.5;
+        margin: 10px 0 30px;
+    }
+
+    h2 {
+        text-align: center;
+        color: #fff;
+        font-size: 20px;
+        margin-bottom: 24px;
+    }
+
+    input {
+        width: 100%;
+        padding: 14px;
+        margin-bottom: 14px;
+        background: #202020;
+        color: #fff;
+        border: 1px solid #3a3a3a;
+        border-radius: 10px;
+        font-size: 14px;
+    }
+
+    input:focus {
+        outline: none;
+        border-color: #777;
+    }
+
+    input::file-selector-button {
+        background: #fff;
+        color: #111;
+        border: none;
+        border-radius: 7px;
+        padding: 8px 12px;
+        margin-right: 10px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    button {
+        width: 100%;
+        padding: 14px;
+        border: 1px solid #fff;
+        border-radius: 10px;
+        background: #fff;
+        color: #111;
+        font-size: 14px;
+        font-weight: bold;
+        cursor: pointer;
+        margin-top: 8px;
+        transition: .2s;
+    }
+
+    button:hover {
+        background: #d8d8d8;
+        transform: translateY(-1px);
+    }
+
+    .resultado {
+        margin-top: 18px;
+        padding: 15px;
+        border-radius: 10px;
+        background: #202020;
+        border: 1px solid #333;
+        color: #bbb;
+        white-space: pre-wrap;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .ok {
+        color: #fff;
+        font-weight: bold;
+    }
+
+    .erro {
+        color: #ccc;
+        font-weight: bold;
+    }
+
+    .rodape {
+        text-align: center;
+        color: #666;
+        font-size: 11px;
+        margin-top: 25px;
+    }
+</style>
+```
+
+</head>
+
+<body>
+
+<div class="card">
+
+```
+<div class="logo">EJ</div>
+
+<h1>EcoJovem</h1>
+
+<div class="subtitle">
+    Sistema de Gestão da ONG<br>
+    Jovens Ambientalistas
+</div>
+
+<h2>Saída de Veículo</h2>
+
+<input type="file" id="imagem" accept="image/*">
+
+<button onclick="registrarSaida()">
+    Detectar placa e registrar saída
+</button>
+
+<div class="resultado" id="resultado"></div>
+
+<div class="rodape">
+    EcoJovem • Jovens Ambientalistas • 2026
+</div>
+```
+
+</div>
+
+<script>
+    async function registrarSaida() {
+
+        const resultado =
+            document.getElementById("resultado");
+
+        const arquivo =
+            document.getElementById("imagem").files[0];
+
+        if (!arquivo) {
+            resultado.innerHTML =
+                "<span class='erro'>Selecione uma imagem do veículo.</span>";
+            return;
+        }
+
+        resultado.innerText =
+            "Detectando dados do veículo...";
+
+        const formData = new FormData();
+
+        formData.append("image", arquivo);
+
+        try {
+
+            const ocrResponse = await fetch(
+                "http://127.0.0.1:5000/read-plate",
+                {
+                    method: "POST",
+                    body: formData
+                }
+            );
+
+            const dadosOCR =
+                await ocrResponse.json();
+
+            if (!ocrResponse.ok) {
+                resultado.innerText =
+                    "Erro OCR:\n\n" +
+                    JSON.stringify(dadosOCR, null, 2);
+                return;
+            }
+
+            resultado.innerText =
+                "Placa detectada: " +
+                dadosOCR.placa +
+                "\nRegistrando saída...";
+
+            const saidaResponse = await fetch(
+                "http://127.0.0.1:8000/api/vehicle-exit/" +
+                dadosOCR.placa,
+                {
+                    method: "PUT",
+                    headers: {
+                        "Accept": "application/json"
+                    }
+                }
+            );
+
+            const saidaData =
+                await saidaResponse.json();
+
+            if (!saidaResponse.ok) {
+
+                resultado.innerHTML =
+                    "<span class='erro'>Veículo não encontrado no banco.</span><br><br>" +
+                    "Placa: " + dadosOCR.placa + "<br>" +
+                    "Fabricante: " + dadosOCR.fabricante + "<br>" +
+                    "Modelo: " + dadosOCR.modelo + "<br>" +
+                    "Cor: " + dadosOCR.cor;
+
+                return;
+            }
+
+            resultado.innerHTML =
+                "<span class='ok'>Saída registrada com sucesso!</span><br><br>" +
+                "Placa: " + dadosOCR.placa + "<br>" +
+                "Fabricante: " + dadosOCR.fabricante + "<br>" +
+                "Modelo: " + dadosOCR.modelo + "<br>" +
+                "Cor: " + dadosOCR.cor + "<br>" +
+                "Status: " + saidaData.vehicle.status;
+
+        } catch (erro) {
+
+            resultado.innerHTML =
+                "<span class='erro'>Erro de conexão.</span>";
+        }
+    }
+</script>
+
+</body>
+</html>

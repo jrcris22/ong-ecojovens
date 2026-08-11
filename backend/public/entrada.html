@@ -1,0 +1,421 @@
+<!--
+    EcoJovem
+    Sistema de Gestão da ONG Jovens Ambientalistas
+    Autor: Cristiano De Sousa Junior
+-->
+
+<!DOCTYPE html>
+
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+```
+<title>EcoJovem - Entrada</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    body {
+        font-family: Arial, Helvetica, sans-serif;
+        min-height: 100vh;
+        background:
+            radial-gradient(circle at top, #292929 0%, #111 45%, #000 100%);
+        color: #fff;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+    }
+
+    .card {
+        width: 440px;
+        background: #151515;
+        border: 1px solid #333;
+        border-radius: 20px;
+        padding: 35px;
+        box-shadow: 0 25px 60px rgba(0,0,0,.7);
+    }
+
+    .logo {
+        width: 65px;
+        height: 65px;
+        margin: 0 auto 18px;
+        border-radius: 18px;
+        background: #fff;
+        color: #111;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 25px;
+        font-weight: bold;
+        letter-spacing: -2px;
+    }
+
+    h1 {
+        text-align: center;
+        font-size: 30px;
+        color: #fff;
+    }
+
+    .subtitle {
+        text-align: center;
+        color: #999;
+        font-size: 13px;
+        line-height: 1.5;
+        margin: 10px 0 30px;
+    }
+
+    h2 {
+        text-align: center;
+        color: #fff;
+        font-size: 20px;
+        margin-bottom: 24px;
+    }
+
+    .step {
+        display: none;
+    }
+
+    .step.active {
+        display: block;
+        animation: aparecer .25s ease;
+    }
+
+    @keyframes aparecer {
+        from {
+            opacity: 0;
+            transform: translateY(8px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    input,
+    select {
+        width: 100%;
+        padding: 14px;
+        margin-bottom: 14px;
+        background: #202020;
+        color: #fff;
+        border: 1px solid #3a3a3a;
+        border-radius: 10px;
+        font-size: 14px;
+    }
+
+    input:focus,
+    select:focus {
+        outline: none;
+        border-color: #777;
+    }
+
+    input::file-selector-button {
+        background: #fff;
+        color: #111;
+        border: none;
+        border-radius: 7px;
+        padding: 8px 12px;
+        margin-right: 10px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    button {
+        width: 100%;
+        padding: 14px;
+        border: 1px solid #fff;
+        border-radius: 10px;
+        background: #fff;
+        color: #111;
+        font-size: 14px;
+        font-weight: bold;
+        cursor: pointer;
+        margin-top: 8px;
+        transition: .2s;
+    }
+
+    button:hover {
+        background: #d8d8d8;
+        transform: translateY(-1px);
+    }
+
+    .btn-voltar {
+        background: #292929;
+        color: #fff;
+        border-color: #444;
+    }
+
+    .btn-voltar:hover {
+        background: #383838;
+    }
+
+    .resultado {
+        margin-top: 18px;
+        padding: 15px;
+        border-radius: 10px;
+        background: #202020;
+        border: 1px solid #333;
+        color: #bbb;
+        white-space: pre-wrap;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .ok {
+        color: #fff;
+        font-weight: bold;
+    }
+
+    .erro {
+        color: #ccc;
+        font-weight: bold;
+    }
+
+    .rodape {
+        text-align: center;
+        color: #666;
+        font-size: 11px;
+        margin-top: 25px;
+    }
+</style>
+```
+
+</head>
+
+<body>
+
+<div class="card">
+
+```
+<div class="logo">EJ</div>
+
+<h1>EcoJovem</h1>
+
+<div class="subtitle">
+    Sistema de Gestão da ONG<br>
+    Jovens Ambientalistas
+</div>
+
+<div class="step active" id="step1">
+
+    <h2>Cadastro de Usuário</h2>
+
+    <input type="text" id="nome" placeholder="Nome">
+
+    <input type="email" id="email" placeholder="Email">
+
+    <input type="password" id="senha" placeholder="Senha">
+
+    <select id="tipo">
+        <option value="admin">Administrador</option>
+        <option value="operador">Operador</option>
+    </select>
+
+    <button onclick="irParaVeiculo()">
+        Continuar
+    </button>
+
+    <div class="resultado" id="resultadoUser"></div>
+
+</div>
+
+<div class="step" id="step2">
+
+    <h2>Entrada do Veículo</h2>
+
+    <input type="file" id="imagem" accept="image/*">
+
+    <button class="btn-voltar" onclick="voltarCadastro()">
+        Voltar
+    </button>
+
+    <button onclick="finalizarEntrada()">
+        Finalizar cadastro
+    </button>
+
+    <div class="resultado" id="resultadoFinal"></div>
+
+</div>
+
+<div class="rodape">
+    EcoJovem • Jovens Ambientalistas • 2026
+</div>
+```
+
+</div>
+
+<script>
+    function irParaVeiculo() {
+
+        const nome = document.getElementById("nome").value;
+        const email = document.getElementById("email").value;
+        const senha = document.getElementById("senha").value;
+        const tipo = document.getElementById("tipo").value;
+
+        const resultado =
+            document.getElementById("resultadoUser");
+
+        if (!nome || !email || !senha || !tipo) {
+            resultado.innerHTML =
+                "<span class='erro'>Preencha todos os campos.</span>";
+            return;
+        }
+
+        resultado.innerText = "";
+
+        document.getElementById("step1")
+            .classList.remove("active");
+
+        document.getElementById("step2")
+            .classList.add("active");
+    }
+
+    function voltarCadastro() {
+
+        document.getElementById("step2")
+            .classList.remove("active");
+
+        document.getElementById("step1")
+            .classList.add("active");
+    }
+
+    async function finalizarEntrada() {
+
+        const resultado =
+            document.getElementById("resultadoFinal");
+
+        const nome =
+            document.getElementById("nome").value;
+
+        const email =
+            document.getElementById("email").value;
+
+        const senha =
+            document.getElementById("senha").value;
+
+        const tipo =
+            document.getElementById("tipo").value;
+
+        const arquivo =
+            document.getElementById("imagem").files[0];
+
+        if (!arquivo) {
+            resultado.innerHTML =
+                "<span class='erro'>Selecione uma imagem do veículo.</span>";
+            return;
+        }
+
+        resultado.innerText =
+            "Cadastrando usuário...";
+
+        try {
+
+            const userResponse = await fetch(
+                "http://127.0.0.1:8000/api/register",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Accept": "application/json"
+                    },
+                    body: JSON.stringify({
+                        nome,
+                        email,
+                        senha,
+                        tipo
+                    })
+                }
+            );
+
+            const userData =
+                await userResponse.json();
+
+            if (!userResponse.ok) {
+                resultado.innerText =
+                    "Erro ao cadastrar usuário:\n\n" +
+                    JSON.stringify(userData, null, 2);
+                return;
+            }
+
+            resultado.innerText =
+                "Detectando placa e dados do veículo...";
+
+            const formData = new FormData();
+
+            formData.append("image", arquivo);
+
+            const ocrResponse = await fetch(
+                "http://127.0.0.1:5000/read-plate",
+                {
+                    method: "POST",
+                    body: formData
+                }
+            );
+
+            const dadosOCR =
+                await ocrResponse.json();
+
+            if (!ocrResponse.ok) {
+                resultado.innerText =
+                    "Erro OCR:\n\n" +
+                    JSON.stringify(dadosOCR, null, 2);
+                return;
+            }
+
+            resultado.innerText =
+                "Salvando veículo no banco...";
+
+            const vehicleResponse = await fetch(
+                "http://127.0.0.1:8000/api/vehicles",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Accept": "application/json"
+                    },
+                    body: JSON.stringify({
+                        placa: dadosOCR.placa,
+                        modelo: dadosOCR.modelo,
+                        cor: dadosOCR.cor,
+                        fabricante: dadosOCR.fabricante
+                    })
+                }
+            );
+
+            const vehicleData =
+                await vehicleResponse.json();
+
+            if (!vehicleResponse.ok) {
+                resultado.innerText =
+                    "Erro ao cadastrar veículo:\n\n" +
+                    JSON.stringify(vehicleData, null, 2);
+                return;
+            }
+
+            resultado.innerHTML =
+                "<span class='ok'>Entrada registrada com sucesso!</span><br><br>" +
+                "Usuário: " + nome + "<br>" +
+                "Tipo: " + tipo + "<br><br>" +
+                "Placa: " + dadosOCR.placa + "<br>" +
+                "Fabricante: " + dadosOCR.fabricante + "<br>" +
+                "Modelo: " + dadosOCR.modelo + "<br>" +
+                "Cor: " + dadosOCR.cor;
+
+        } catch (erro) {
+
+            resultado.innerText =
+                "Erro de conexão:\n\n" + erro;
+        }
+    }
+</script>
+
+</body>
+</html>
